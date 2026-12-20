@@ -26,7 +26,8 @@
       <div class="confirm-items">
         {% for item in order.items.all %}
         <div class="confirm-item">
-          {% if item.product %}<img src="{{ item.product.image.url }}" alt="">{% endif %}
+          {% if item.product %}<img src="{{ item.product.image.url }}" alt="">
+          {% elif item.poster_set %}<img class="img--wide" src="{{ item.poster_set.image.url }}" alt="">{% endif %}
           <div>
             <p>{{ item.name }}</p>
             <span>{{ item.quantity }} × EGP {{ item.price|floatformat:0 }}{% if item.size %} · {{ item.size }}{% endif %}</span>

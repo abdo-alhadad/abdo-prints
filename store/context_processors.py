@@ -1,31 +1,14 @@
-from decimal import Decimal
+"""Cart numbers and shop settings available in every template."""
 
 from django.conf import settings
 
-from .models import Cart
-
-
-def get_cart(request):
-    """Return the cart tied to the current session, creating the session if needed."""
-    if not request.session.session_key:
-        request.session.create()
-    return Cart.for_session(request.session.session_key)
-
-
-def delivery_fee(subtotal):
-    if subtotal <= 0:
-        return Decimal("0.00")
-    if subtotal >= Decimal(settings.STORE_FREE_DELIVERY_FROM):
-        return Decimal("0.00")
-    return Decimal(settings.STORE_DELIVERY_FEE)
+from .cart_session import cart_for_request
 
 
 def storefront(request):
-    """Cart summary available in every template."""
-    cart = get_cart(request)
-    count = cart.count
+    cart = cart_for_request(request)
     return {
-        "cart_count": count,
+        "cart_count": cart.count,
         "cart_subtotal": cart.subtotal,
         "free_delivery_from": settings.STORE_FREE_DELIVERY_FROM,
         "delivery_fee_amount": settings.STORE_DELIVERY_FEE,

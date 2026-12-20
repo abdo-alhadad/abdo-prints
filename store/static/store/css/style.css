@@ -417,7 +417,6 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   line-height: .95;
   text-transform: uppercase;
 }
-.cat-tag { font-size: 12px; color: #c9c9c0; margin-top: 4px; }
 .cat-dot {
   position: absolute;
   top: 14px; right: 14px;
@@ -603,18 +602,49 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
 .set-ar { font-size: 11.5px; color: #7f7f76; margin-top: 2px; text-align: left; }
 .set-price { font-size: 12.5px; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
 .set-meta { font-size: 11.5px; color: #6f6f68; margin-top: 3px; }
-.set-cta {
-  flex: none;
-  font-size: 10px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ink);
-  border-bottom: 1px solid #33332e;
-  padding-bottom: 3px;
-  white-space: nowrap;
-  transition: color .2s, border-color .2s;
+
+/* ---------- poster sets: one artwork, three frames ---------- */
+/* The set image is one file. Each frame is a window onto a third of it, so the
+   picture runs on from frame to frame across the small gap between them. */
+.triptych {
+  --triptych-gap: clamp(6px, .75vw, 10px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--triptych-gap);
+  align-items: stretch;
 }
-.set-cta:hover { color: var(--lime); border-color: var(--lime); }
+.triptych-panel {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 9;
+  background: #0b0b0a;
+  border: 1px solid #35352e;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05);
+  transition: border-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.triptych-panel img {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * -100%);
+  display: block;
+  width: 300%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.set-triptych { display: block; }
+.set-row:hover .triptych-panel {
+  border-color: #4a4a40;
+  box-shadow: 0 20px 34px rgba(0, 0, 0, .6), 0 0 0 1px rgba(216, 255, 62, .18);
+}
+.set-triptych--big { width: 100%; }
+.set-triptych--big .triptych { --triptych-gap: clamp(8px, 1vw, 14px); }
+.set-triptych--big .triptych-panel { box-shadow: 0 26px 46px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .05); }
+.set-source { font-size: 12px; color: #6f6f68; margin-top: 16px; line-height: 1.5; }
+.set-source a { color: var(--ink); border-bottom: 1px solid #33332e; }
+.set-source a:hover { color: var(--lime); border-color: var(--lime); }
+.cart-thumb.cart-thumb--set { aspect-ratio: 3 / 2; }
 
 /* ---------- shop blocks ---------- */
 .shop-block { padding-top: clamp(26px, 3.4vw, 46px); }
@@ -643,7 +673,6 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   border: 1px solid var(--line-soft);
   padding: clamp(24px, 3.4vw, 52px) clamp(16px, 2.6vw, 40px) clamp(14px, 2vw, 22px);
 }
-.hang-row--big { padding-top: clamp(26px, 3.4vw, 46px); }
 .set-wall-note {
   font-size: 10.5px;
   letter-spacing: .16em;
@@ -663,17 +692,6 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   margin-bottom: 14px;
 }
 .set-buy .price--big { font-family: var(--display); font-size: clamp(26px, 2.6vw, 36px); letter-spacing: .01em; }
-.set-list { margin: 22px 0; border-top: 1px solid var(--line); }
-.set-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 13.5px;
-}
-.set-list li a:hover { color: var(--lime); }
-.set-list li span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .set-specs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1084,6 +1102,7 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   font-size: 13px;
 }
 .confirm-item img { width: 44px; aspect-ratio: 5 / 7; object-fit: cover; border: 1px solid var(--line); }
+.confirm-item img.img--wide { width: 62px; aspect-ratio: 3 / 2; }
 .confirm-item span { color: var(--muted); font-size: 11.5px; }
 .status {
   font-size: 10.5px;
@@ -1256,6 +1275,9 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   .hero-panel { padding: 26px 20px 30px; }
   .hero-wall { padding: 26px 14px; }
   .hang-row { gap: 6px; padding: 18px 0 8px; }
+  .triptych { --triptych-gap: 5px; }
+  .triptych-panel { box-shadow: 0 8px 16px rgba(0, 0, 0, .5); }
+  .set-triptych--big .triptych { --triptych-gap: 6px; }
   .hang-frame { padding: 4px; }
   .hang-clip { width: 13px; height: 9px; margin-left: -6.5px; top: -7px; }
   .set-grid { gap: 24px; }

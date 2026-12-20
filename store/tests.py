@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Cart, Category, Order, Product
+from .models import Cart, Category, Order, PosterSet, Product
 
 
 class StoreTestCase(TestCase):
@@ -120,3 +120,59 @@ class StoreTestCase(TestCase):
         bad = self.client.get(reverse("store:order_lookup"), {"number": order.number, "phone": "01000000000"})
         self.assertIsNone(bad.context["order"])
         self.assertContains(bad, "No order matches that number and phone.")
+
+    def _make_set(self, stock=4):
+        return PosterSet.objects.create(
+            name="Garage Light Set",
+            category=self.category,
+            line="One garage night, cut into three frames",
+            price=Decimal("1720.00"),
+            stock=stock,
+            image="sets/garage-light-set.jpg",
+            source_product=self.product,
+        )
+
+    def test_set_page_cuts_one_artwork_into_three_frames(self):
+        poster_set = self._make_set()
+        response = self.client.get(reverse("store:set_detail", args=[poster_set.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.count(b"triptych-panel"), 3)
+        self.assertContains(response, poster_set.name)
+
+    def test_adding_a_set_puts_one_line_in_the_cart(self):
+        poster_set = self._make_set()
+        response = self.client.post(reverse("store:set_add", args=[poster_set.slug]))
+        self.assertEqual(response.status_code, 302)
+        cart = Cart.objects.get()
+        self.assertEqual(cart.cart_items.count(), 1)
+        self.assertEqual(cart.count, 1)
+        self.assertEqual(cart.subtotal, Decimal("1720.00"))
+        self.assertEqual(cart.cart_items.get().title, "Garage Light Set")
+
+    def test_checkout_with_a_set_takes_stock_from_the_set(self):
+        poster_set = self._make_set(stock=4)
+        self.client.post(reverse("store:set_add", args=[poster_set.slug]))
+        self.client.post(
+            reverse("store:checkout"),
+            {
+                "full_name": "Abdelrahman Al-Hadad",
+                "phone": "01012345678",
+                "city": "Cairo",
+                "address": "12 El Nasr Street, Nasr City",
+            },
+        )
+        order = Order.objects.get()
+        line = order.items.get()
+        self.assertIsNone(line.product)
+        self.assertEqual(line.poster_set, poster_set)
+        self.assertEqual(line.name, "Garage Light Set")
+        self.assertEqual(order.total, Decimal("1720.00"))
+        poster_set.refresh_from_db()
+        self.assertEqual(poster_set.stock, 3)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+
+    def test_sold_out_set_cannot_be_added(self):
+        poster_set = self._make_set(stock=0)
+        self.client.post(reverse("store:set_add", args=[poster_set.slug]))
+        self.assertFalse(Cart.objects.exists() and Cart.objects.get().cart_items.exists())

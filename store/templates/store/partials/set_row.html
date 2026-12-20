@@ -1,22 +1,20 @@
-{% comment %}One poster set: three prints hanging in a row, then the name and price. Needs `poster_set`.{% endcomment %}
+{% comment %}One poster set: one artwork cut into three frames, then the name and price. Needs `poster_set`.{% endcomment %}
 <article class="set-row reveal">
   <div class="set-top">
-    <p class="set-label">Poster set · {{ poster_set.print_count }} prints</p>
+    <p class="set-label">Poster set · 3 frames</p>
     <a class="set-viewall" href="{{ poster_set.get_absolute_url }}">View all <span>↗</span></a>
   </div>
 
-  <div class="hang-row">
-    {% for item in poster_set.items %}
-      {% include "store/partials/poster_hang.html" with product=item.product %}
-    {% endfor %}
-  </div>
+  <a class="set-triptych" href="{{ poster_set.get_absolute_url }}" aria-label="{{ poster_set.name }}">
+    {% include "store/partials/triptych.html" with poster_set=poster_set %}
+  </a>
 
   <div class="set-foot">
     <div class="set-info">
       <h3 class="set-name"><a href="{{ poster_set.get_absolute_url }}">{{ poster_set.name }}</a></h3>
       {% if poster_set.name_ar %}<p class="set-ar ar">{{ poster_set.name_ar }}</p>{% endif %}
-      <p class="set-price">From EGP {{ poster_set.price|floatformat:0 }}</p>
-      <p class="set-meta">{{ poster_set.line }} · 50 × 70 cm</p>
+      <p class="set-price">EGP {{ poster_set.price|floatformat:0 }}</p>
+      <p class="set-meta">{{ poster_set.line }} · 3 frames, 50 × 70 cm</p>
     </div>
   </div>
 </article>

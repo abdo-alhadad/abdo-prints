@@ -2,13 +2,13 @@ from django.utils.html import format_html
 
 from django.contrib import admin
 
-from .models import Cart, CartItem, Category, Order, OrderItem, PosterSet, PosterSetItem, Product
+from .models import Cart, CartItem, Category, Order, OrderItem, PosterSet, Product
 
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    fields = ("product", "name", "size", "price", "quantity")
+    fields = ("product", "poster_set", "name", "size", "price", "quantity")
     readonly_fields = ()
 
 
@@ -82,22 +82,16 @@ class OrderAdmin(admin.ModelAdmin):
     )
 
 
-class PosterSetItemInline(admin.TabularInline):
-    model = PosterSetItem
-    extra = 0
-    fields = ("product", "position")
-    ordering = ("position",)
-
-
 @admin.register(PosterSet)
 class PosterSetAdmin(admin.ModelAdmin):
-    list_display = ("name", "name_ar", "category", "print_count", "price", "position", "is_featured")
-    list_editable = ("position", "is_featured")
+    list_display = ("name", "name_ar", "category", "price", "stock", "source_product", "position", "is_featured")
+    list_editable = ("price", "stock", "position", "is_featured")
     list_filter = ("category", "is_featured")
     search_fields = ("name", "line", "description")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [PosterSetItemInline]
     fieldsets = (
         ("Basics", {"fields": ("name", "name_ar", "slug", "category", "line", "description")}),
+        ("Artwork", {"fields": ("image", "source_product")}),
+        ("Price & stock", {"fields": ("price", "stock")}),
         ("Visibility", {"fields": ("position", "is_featured")}),
     )

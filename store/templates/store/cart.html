@@ -22,12 +22,12 @@
     <div class="cart-list">
       {% for item in cart.items %}
       <div class="cart-row">
-        <a class="cart-thumb" href="{{ item.product.get_absolute_url }}">
-          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+        <a class="cart-thumb{% if item.poster_set %} cart-thumb--set{% endif %}" href="{{ item.get_absolute_url }}">
+          <img src="{{ item.thumb.url }}" alt="{{ item.title }}">
         </a>
         <div class="cart-info">
-          <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
-          <p class="card-meta">{{ item.product.size }} · {{ item.product.category.name }}</p>
+          <h3><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+          <p class="card-meta">{% if item.poster_set %}3 frames, 50 × 70 cm · {{ item.poster_set.category.name }} set{% else %}{{ item.product.size }} · {{ item.product.category.name }}{% endif %}</p>
           <form class="cart-qty" method="post" action="{% url 'store:cart_update' item.id %}">
             {% csrf_token %}
             <div class="qty qty--small" data-qty>
@@ -41,7 +41,7 @@
         <p class="cart-price">EGP {{ item.line_total|floatformat:0 }}</p>
         <form method="post" action="{% url 'store:cart_remove' item.id %}" class="cart-remove">
           {% csrf_token %}
-          <button class="icon-btn" type="submit" aria-label="Remove {{ item.product.name }}">×</button>
+          <button class="icon-btn" type="submit" aria-label="Remove {{ item.title }}">×</button>
         </form>
       </div>
       {% endfor %}

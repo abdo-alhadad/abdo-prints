@@ -71,10 +71,10 @@
       <h2>Your order</h2>
       {% for item in cart.items %}
       <div class="summary-item">
-        <img src="{{ item.product.image.url }}" alt="">
+        <img src="{{ item.thumb.url }}" alt="">
         <div>
-          <p>{{ item.product.name }}</p>
-          <span>{{ item.quantity }} × EGP {{ item.product.price|floatformat:0 }}</span>
+          <p>{{ item.title }}</p>
+          <span>{{ item.quantity }} × EGP {{ item.unit_price|floatformat:0 }}</span>
         </div>
         <strong>EGP {{ item.line_total|floatformat:0 }}</strong>
       </div>
