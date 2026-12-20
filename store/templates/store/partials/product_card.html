@@ -1,0 +1,30 @@
+{% load static %}
+<article class="card reveal">
+  <div class="card-media">
+    <a href="{{ product.get_absolute_url }}" class="card-link" aria-label="{{ product.name }}">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }} print" loading="lazy" width="600" height="840">
+      {% endif %}
+    </a>
+    <div class="card-tags">
+      {% if product.is_set %}<span class="chip">Set of 3</span>{% endif %}
+      {% if product.on_sale %}<span class="chip chip--lime">Sale</span>{% endif %}
+      {% if not product.in_stock %}<span class="chip chip--dark">Sold out</span>{% endif %}
+    </div>
+    {% if product.in_stock %}
+    <form class="quick-add" method="post" action="{% url 'store:cart_add' product.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="quick-add-btn">+ Add to bag</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div class="card-head">
+      <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+      <p class="price">EGP {{ product.price|floatformat:0 }}</p>
+    </div>
+    {% if product.name_ar %}<p class="card-ar ar">{{ product.name_ar }}</p>{% endif %}
+    <p class="card-meta">{{ product.short_line|default:product.category.name }} · {{ product.size }}</p>
+  </div>
+</article>

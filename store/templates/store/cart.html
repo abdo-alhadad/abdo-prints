@@ -1,0 +1,66 @@
+{% extends "store/base.html" %}
+
+{% block title %}Your cart — ABDO{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--tight">
+  <div class="wrap">
+    <p class="eyebrow">Bag · السلة</p>
+    <h1 class="page-title">Your bag</h1>
+  </div>
+</section>
+
+<div class="wrap">
+{% if cart.is_empty %}
+  <div class="empty">
+    <h2>Nothing in the bag yet</h2>
+    <p>Pick a print, or start with the Legends drop.</p>
+    <a class="btn btn--lime" href="{% url 'store:shop' %}">Shop all prints</a>
+  </div>
+{% else %}
+  <div class="cart-layout">
+    <div class="cart-list">
+      {% for item in cart.items %}
+      <div class="cart-row">
+        <a class="cart-thumb" href="{{ item.product.get_absolute_url }}">
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+        </a>
+        <div class="cart-info">
+          <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+          <p class="card-meta">{{ item.product.size }} · {{ item.product.category.name }}</p>
+          <form class="cart-qty" method="post" action="{% url 'store:cart_update' item.id %}">
+            {% csrf_token %}
+            <div class="qty qty--small" data-qty>
+              <button type="button" class="qty-btn" data-step="-1" aria-label="Less">−</button>
+              <input class="qty-input" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="10" inputmode="numeric" aria-label="Quantity">
+              <button type="button" class="qty-btn" data-step="1" aria-label="More">+</button>
+            </div>
+            <button class="link-btn" type="submit">Update</button>
+          </form>
+        </div>
+        <p class="cart-price">EGP {{ item.line_total|floatformat:0 }}</p>
+        <form method="post" action="{% url 'store:cart_remove' item.id %}" class="cart-remove">
+          {% csrf_token %}
+          <button class="icon-btn" type="submit" aria-label="Remove {{ item.product.name }}">×</button>
+        </form>
+      </div>
+      {% endfor %}
+
+      <a class="link-arrow" href="{% url 'store:shop' %}"><span>←</span> Keep shopping</a>
+    </div>
+
+    <aside class="summary">
+      <h2>Summary</h2>
+      <div class="summary-row"><span>Subtotal</span><strong>EGP {{ subtotal|floatformat:0 }}</strong></div>
+      <div class="summary-row"><span>Delivery</span><strong>{% if delivery %}EGP {{ delivery|floatformat:0 }}{% else %}Free{% endif %}</strong></div>
+      {% if delivery %}
+      <p class="summary-hint">You are EGP {{ to_free|floatformat:0 }} away from free delivery.</p>
+      {% endif %}
+      <div class="summary-total"><span>Total</span><strong>EGP {{ total|floatformat:0 }}</strong></div>
+      <a class="btn btn--lime btn--wide" href="{% url 'store:checkout' %}">Checkout</a>
+      <p class="summary-note">Cash on delivery. No card needed.</p>
+    </aside>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

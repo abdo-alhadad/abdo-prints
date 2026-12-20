@@ -1,0 +1,101 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ABDO — framed prints{% endblock %}</title>
+  <meta name="description" content="{% block description %}ABDO prints: framed art prints and poster sets. Typography, cars, anime, caricature and abstract. Delivered across Egypt.{% endblock %}">
+  <link rel="preload" href="{% static 'store/fonts/anton-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'store/fonts/space-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a0a0a'/><text x='16' y='23' font-family='Arial Black,Arial' font-size='17' font-weight='900' fill='%23d8ff3e' text-anchor='middle'>A</text></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="promo">
+    <div class="promo-inner">
+      <span class="promo-dot" aria-hidden="true"></span>
+      <p>Free delivery on orders over EGP {{ free_delivery_from }}</p>
+    </div>
+  </div>
+
+  <header class="site-head" id="siteHead">
+    <div class="wrap head-inner">
+      <a class="brand" href="{% url 'store:home' %}" aria-label="ABDO home">ABDO<span class="brand-dot">.</span></a>
+
+      <nav class="nav" id="mainNav" aria-label="Main">
+        <a href="{% url 'store:shop' %}">Shop all</a>
+        <a href="{% url 'store:shop' %}?sort=new">Originals</a>
+        <a href="{% url 'store:shop' %}?kit=1">Kits</a>
+        <a href="{% url 'store:about' %}#custom">Custom</a>
+        <a href="{% url 'store:home' %}#categories">Categories</a>
+        <a href="{% url 'store:about' %}#stores">Stores</a>
+      </nav>
+
+      <div class="head-actions">
+        <a class="ghost-link" href="{% url 'store:order_lookup' %}">Track order</a>
+        <a class="ghost-link" href="/admin/login/?next=/admin/">Sign in</a>
+        <a class="cart-link" href="{% url 'store:cart' %}">
+          Cart <span class="cart-count{% if cart_count %} cart-count--on{% endif %}">{{ cart_count }}</span>
+        </a>
+        <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="toasts" aria-live="polite">
+    {% for message in messages %}
+      <div class="toast toast--{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <p class="foot-mark">ABDO</p>
+          <p class="foot-line">Framed prints, poster sets and custom pieces. Designed and printed in Egypt.</p>
+          <p class="foot-name">Abdelrahman Al-Hadad</p>
+        </div>
+        <div class="foot-cols">
+          <div class="foot-col">
+            <h4>Shop</h4>
+            <a href="{% url 'store:shop' %}">Shop all</a>
+            <a href="{% url 'store:shop' %}?sort=new">New drops</a>
+            <a href="{% url 'store:shop' %}?kit=1">Kits and sets</a>
+            <a href="{% url 'store:shop' %}?category=legends">Legends</a>
+          </div>
+          <div class="foot-col">
+            <h4>Help</h4>
+            <a href="{% url 'store:order_lookup' %}">Track an order</a>
+            <a href="{% url 'store:about' %}#custom">Custom prints</a>
+            <a href="{% url 'store:about' %}#stores">Stores</a>
+            <a href="{% url 'store:about' %}#faq">Delivery and returns</a>
+          </div>
+          <div class="foot-col">
+            <h4>Elsewhere</h4>
+            <a href="https://github.com/abdo-alhadad" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/abdo-al-hadad-a4734038a" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="mailto:abdoalrahmanalhadad765@gmail.com">Email</a>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© {% now "Y" %} ABDO prints. All artwork made in house.</p>
+        <p>Cash on delivery · Free delivery over EGP {{ free_delivery_from }}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'store/js/main.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

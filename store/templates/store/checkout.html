@@ -1,0 +1,88 @@
+{% extends "store/base.html" %}
+
+{% block title %}Checkout — ABDO{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--tight">
+  <div class="wrap">
+    <p class="eyebrow">Almost yours</p>
+    <h1 class="page-title">Checkout</h1>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="checkout-layout">
+    <form class="checkout-form" method="post" novalidate>
+      {% csrf_token %}
+      <h2 class="form-title">Delivery details</h2>
+
+      {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<p class="field-error">{{ form.full_name.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}<p class="field-error">{{ form.phone.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="opt">optional</span></label>
+          {{ form.email }}
+          {% if form.email.errors %}<p class="field-error">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+        {{ form.city }}
+        {% if form.city.errors %}<p class="field-error">{{ form.city.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+        {{ form.address }}
+        {% if form.address.errors %}<p class="field-error">{{ form.address.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }} <span class="opt">optional</span></label>
+        {{ form.notes }}
+      </div>
+
+      <div class="pay-note">
+        <span class="pay-dot"></span>
+        <div>
+          <strong>Cash on delivery</strong>
+          <p>You pay the courier when the prints arrive. No card, no online payment.</p>
+        </div>
+      </div>
+
+      <button class="btn btn--lime btn--wide" type="submit">Place order</button>
+    </form>
+
+    <aside class="summary summary--order">
+      <h2>Your order</h2>
+      {% for item in cart.items %}
+      <div class="summary-item">
+        <img src="{{ item.product.image.url }}" alt="">
+        <div>
+          <p>{{ item.product.name }}</p>
+          <span>{{ item.quantity }} × EGP {{ item.product.price|floatformat:0 }}</span>
+        </div>
+        <strong>EGP {{ item.line_total|floatformat:0 }}</strong>
+      </div>
+      {% endfor %}
+      <div class="summary-row"><span>Subtotal</span><strong>EGP {{ subtotal|floatformat:0 }}</strong></div>
+      <div class="summary-row"><span>Delivery</span><strong>{% if delivery %}EGP {{ delivery|floatformat:0 }}{% else %}Free{% endif %}</strong></div>
+      <div class="summary-total"><span>Total</span><strong>EGP {{ total|floatformat:0 }}</strong></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

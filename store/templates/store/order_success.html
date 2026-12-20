@@ -1,0 +1,56 @@
+{% extends "store/base.html" %}
+
+{% block title %}Order {{ order.number }} — ABDO{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="confirm">
+    <p class="eyebrow">Order placed</p>
+    <h1 class="confirm-title">Thanks, {{ first_name }}.</h1>
+    <p class="confirm-sub">Your prints are reserved. We will call you on {{ order.phone }} to confirm delivery.</p>
+
+    <div class="confirm-card">
+      <div class="confirm-row">
+        <span>Order number</span>
+        <strong class="mono">{{ order.number }}</strong>
+      </div>
+      <div class="confirm-row">
+        <span>Status</span>
+        <strong><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></strong>
+      </div>
+      <div class="confirm-row">
+        <span>Placed</span>
+        <strong>{{ order.created_at|date:"j M Y, H:i" }}</strong>
+      </div>
+
+      <div class="confirm-items">
+        {% for item in order.items.all %}
+        <div class="confirm-item">
+          {% if item.product %}<img src="{{ item.product.image.url }}" alt="">{% endif %}
+          <div>
+            <p>{{ item.name }}</p>
+            <span>{{ item.quantity }} × EGP {{ item.price|floatformat:0 }}{% if item.size %} · {{ item.size }}{% endif %}</span>
+          </div>
+          <strong>EGP {{ item.line_total|floatformat:0 }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row"><span>Subtotal</span><strong>EGP {{ order.subtotal|floatformat:0 }}</strong></div>
+      <div class="summary-row"><span>Delivery</span><strong>{% if order.delivery_fee %}EGP {{ order.delivery_fee|floatformat:0 }}{% else %}Free{% endif %}</strong></div>
+      <div class="summary-total"><span>Total, cash on delivery</span><strong>EGP {{ order.total|floatformat:0 }}</strong></div>
+
+      <div class="confirm-address">
+        <p class="eyebrow">Delivering to</p>
+        <p>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }}<br>{{ order.phone }}</p>
+      </div>
+    </div>
+
+    <div class="confirm-actions">
+      <a class="btn btn--lime" href="{% url 'store:shop' %}">Keep shopping</a>
+      <a class="btn btn--ghost" href="{% url 'store:order_lookup' %}?number={{ order.number }}&phone={{ order.phone }}">Track this order</a>
+    </div>
+    <p class="confirm-note">Keep your order number. You can look the order up any time with the number and the phone you used.</p>
+  </div>
+</div>
+{% endblock %}

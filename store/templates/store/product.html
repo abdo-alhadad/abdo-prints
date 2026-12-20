@@ -1,0 +1,98 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ product.name }} — ABDO{% endblock %}
+{% block description %}{{ product.short_line|default:product.description|truncatewords:24 }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a>
+    <span>/</span>
+    <a href="{% url 'store:shop' %}">Shop</a>
+    <span>/</span>
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <em>{{ product.name }}</em>
+  </nav>
+
+  <div class="pdp">
+    <div class="pdp-media">
+      <div class="pdp-frame">
+        <img src="{{ product.image.url }}" alt="{{ product.name }} framed print" width="1000" height="1400">
+      </div>
+      <div class="pdp-thumbs">
+        <div class="pdp-thumb"><img src="{{ product.image.url }}" alt=""></div>
+        <div class="pdp-note">
+          <p class="eyebrow">In the box</p>
+          <p>Print, frame, hanging kit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pdp-info">
+      <p class="eyebrow">{{ product.category.name }}{% if product.name_ar %} · <span class="ar">{{ product.name_ar }}</span>{% endif %}{% if product.is_set %} · Set of 3{% endif %}</p>
+      <h1 class="pdp-title">{{ product.name }}</h1>
+      {% if product.name_ar %}<p class="pdp-ar ar">{{ product.name_ar }}</p>{% endif %}
+      {% if product.short_line %}<p class="pdp-line">{{ product.short_line }}</p>{% endif %}
+
+      <div class="pdp-price">
+        <span class="price price--big">EGP {{ product.price|floatformat:0 }}</span>
+        {% if product.on_sale %}<span class="price-old">EGP {{ product.compare_at_price|floatformat:0 }}</span>{% endif %}
+        <span class="pdp-stock">{% if product.in_stock %}In stock{% else %}Sold out{% endif %}</span>
+      </div>
+
+      <p class="pdp-desc">{{ product.description }}</p>
+
+      <div class="pdp-specs">
+        <div><span>Size</span><strong>{{ product.size }}</strong></div>
+        <div><span>Edition</span><strong>{{ product.edition|default:"Open edition" }}</strong></div>
+        <div><span>Frame</span><strong>Black wood</strong></div>
+      </div>
+
+      {% if product.in_stock %}
+      <form class="pdp-buy" method="post" action="{% url 'store:cart_add' product.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="qty" data-qty>
+          <button type="button" class="qty-btn" data-step="-1" aria-label="Less">−</button>
+          <input class="qty-input" type="number" name="quantity" value="1" min="1" max="10" inputmode="numeric" aria-label="Quantity">
+          <button type="button" class="qty-btn" data-step="1" aria-label="More">+</button>
+        </div>
+        <button class="btn btn--lime btn--wide" type="submit">Add to bag</button>
+        <button class="btn btn--ghost btn--wide" type="submit" name="buy_now" value="1">Buy now</button>
+      </form>
+      {% else %}
+      <p class="pdp-out">This print is sold out. New stock lands most months.</p>
+      {% endif %}
+
+      <div class="pdp-details">
+        <h3>Details</h3>
+        <ul>
+          {% for line in product.detail_lines %}<li>{{ line }}</li>{% endfor %}
+          <li>Free delivery over EGP {{ free_delivery_from }}, otherwise EGP {{ delivery_fee_amount }}.</li>
+          <li>Cash on delivery. Pay the courier when it arrives.</li>
+        </ul>
+      </div>
+
+      <p class="pdp-ship">Ships in 2 to 4 working days · Cairo, Alexandria and everywhere else in Egypt.</p>
+    </div>
+  </div>
+
+  {% if related %}
+  <section class="section section--tight">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Same wall, same mood</p>
+        <h2 class="section-title">You may also like</h2>
+      </div>
+      <a class="link-arrow" href="{{ product.category.get_absolute_url }}">More {{ product.category.name }} <span>↗</span></a>
+    </div>
+    <div class="product-grid">
+      {% for item in related %}
+        {% include "store/partials/product_card.html" with product=item %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

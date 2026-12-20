@@ -1,0 +1,42 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}About — ABDO prints{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">The studio</p>
+    <h1 class="page-title">Small studio.<br>Big type.</h1>
+    <p class="page-sub">ABDO is the print label of Abdelrahman Al-Hadad, a developer and designer from Damietta. Every poster is drawn, set in type and printed in Egypt.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="about-grid">
+    <div class="about-copy">
+      <h2>What we make</h2>
+      <p>Framed art prints and poster sets: car culture, anime and illustration, heavy typography, coffee, caricature and abstract studies. Each piece is printed on 250 gsm matte paper and framed in black wood before it leaves the studio.</p>
+
+      <h2 id="custom">Custom prints</h2>
+      <p>Need a size that is not on the site, a name set in type, or a set of three for one wall? Send the idea with the wall measurements and we will come back with a proof. Custom orders take 4 to 7 days.</p>
+
+      <h2 id="stores">Stores</h2>
+      <p>Prints ship across Egypt from Cairo. Cairo and Giza get 2 to 3 day delivery, the rest of the country 3 to 5 days. Pop up markets are announced on Instagram before each one.</p>
+
+      <h2 id="faq">Delivery and returns</h2>
+      <p>Delivery is EGP {{ delivery_fee_amount }}, free over EGP {{ free_delivery_from }}. Payment is cash on delivery. If a frame arrives damaged, send a photo within 48 hours and it gets replaced.</p>
+    </div>
+
+    <div class="about-side">
+      <img src="{% static 'store/seed/bauhaus-study-04.jpg' %}" alt="Bauhaus study print">
+      <div class="about-facts">
+        <div><span>Founded</span><strong>2026, Damietta</strong></div>
+        <div><span>Founder</span><strong>Abdelrahman Al-Hadad</strong></div>
+        <div><span>Printed</span><strong>Cairo, Egypt</strong></div>
+        <div><span>Built with</span><strong>Django · Python · SQLite</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

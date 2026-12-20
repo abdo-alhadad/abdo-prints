@@ -1,0 +1,132 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}ABDO — framed prints for walls that deserve them{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Printed in Cairo · مطبعة شخصية</p>
+      <h1 class="hero-title">Your name<br>on the<br><span class="lime">kit.</span></h1>
+      <p class="hero-sub">Framed prints, poster sets and shirts on the wall. Typography, cars, anime and the numbers that matter.
+        <span class="ar">بوسترات مؤطرة وحروف كبيرة، تتطبع في القاهرة وتتعلق على الحيطة على طول.</span>
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn--lime" href="{% url 'store:shop' %}">Shop all prints</a>
+        <a class="btn btn--ghost" href="{% url 'store:shop' %}?category=legends">The Legends drop</a>
+      </div>
+      <ul class="hero-facts">
+        <li><strong>50 × 70</strong><span>cm prints</span></li>
+        <li><strong>250 gsm</strong><span>matte paper</span></li>
+        <li><strong>3 days</strong><span>Cairo delivery</span></li>
+      </ul>
+    </div>
+
+    <div class="hero-wall" aria-hidden="true">
+      <div class="wall-card wall-card--a"><img src="{% static 'store/seed/type-specimen.jpg' %}" alt=""></div>
+      <div class="wall-card wall-card--b"><img src="{% static 'store/seed/midnight-red.jpg' %}" alt=""></div>
+      <div class="wall-card wall-card--c"><img src="{% static 'store/seed/the-ballon-dor.jpg' %}" alt=""></div>
+      <div class="wall-glow"></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {% for i in "12" %}
+    <span>Free delivery over EGP {{ free_delivery_from }}</span><i>◆</i>
+    <span>Framed by hand</span><i>◆</i>
+    <span>New drops every month</span><i>◆</i>
+    <span>تيشيرتات وبوسترات</span><i>◆</i>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="section" id="categories">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Browse · الأقسام</p>
+        <h2 class="section-title">Shop by category</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'store:shop' %}">All prints <span>↗</span></a>
+    </div>
+
+    <div class="cat-grid">
+      {% for category in categories %}
+      <a class="cat-tile reveal" href="{{ category.get_absolute_url }}">
+        {% if category.image %}<img src="{{ category.image.url }}" alt="" loading="lazy">{% endif %}
+        <div class="cat-shade"></div>
+        <div class="cat-body">
+          <p class="cat-count">{{ category.live_products }} print{{ category.live_products|pluralize }}</p>
+          <h3>{{ category.name }}</h3>
+          {% if category.name_ar %}<p class="cat-ar ar">{{ category.name_ar }}</p>{% endif %}
+        </div>
+        <span class="cat-dot">↗</span>
+      </a>
+      {% endfor %}
+      <a class="cat-tile cat-tile--cta reveal" href="{% url 'store:shop' %}">
+        <div class="cat-body">
+          <p class="cat-count">Everything, in one place</p>
+          <h3>See every<br>frame</h3>
+          <p class="cat-ar ar">شوف كل البوسترات</p>
+        </div>
+        <span class="cat-dot">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Fresh off the press · وصل حديثًا</p>
+        <h2 class="section-title">New drops</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'store:shop' %}?sort=new">See everything <span>↗</span></a>
+    </div>
+    <div class="product-grid">
+      {% for product in featured %}
+        {% include "store/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section band">
+  <div class="wrap band-grid">
+    <div>
+      <p class="eyebrow">Legends series · أساطير</p>
+      <h2 class="band-title">The number<br>seven.</h2>
+      <p class="band-copy">Five Ballon d'Or. More than 900 career goals. Five Champions League titles. A whole wall of numbers, set in type and printed big.</p>
+      <a class="btn btn--dark" href="{% url 'store:shop' %}?category=legends">Shop the drop</a>
+    </div>
+    <div class="band-images">
+      <img src="{% static 'store/seed/the-record.jpg' %}" alt="Stadium print with career numbers">
+      <img src="{% static 'store/seed/number-seven.jpg' %}" alt="Number seven shirt print">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap promise-grid">
+    <div class="promise reveal">
+      <p class="promise-num">01</p>
+      <h3>Printed on 250 gsm matte</h3>
+      <p>Heavy, uncoated paper with a soft finish. No glare, deep blacks, colours that hold.</p>
+    </div>
+    <div class="promise reveal">
+      <p class="promise-num">02</p>
+      <h3>Framed before it ships</h3>
+      <p>Solid wood frame, shatter-safe front, ready to hang the minute it reaches you.</p>
+    </div>
+    <div class="promise reveal">
+      <p class="promise-num">03</p>
+      <h3>Cash on delivery</h3>
+      <p>Order online, pay the courier. Free delivery anywhere in Egypt over EGP {{ free_delivery_from }}.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
