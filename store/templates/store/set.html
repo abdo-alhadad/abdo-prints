@@ -1,0 +1,79 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ poster_set.name }} — ABDO{% endblock %}
+{% block description %}Three framed prints hung as one row: {{ poster_set.name }}. 50 × 70 cm, printed on 250 gsm matte paper.{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--tight">
+  <div class="wrap">
+    <p class="eyebrow">Poster set · {{ poster_set.print_count }} prints · {{ poster_set.category.name }}</p>
+    <h1 class="page-title">{{ poster_set.name }}</h1>
+    {% if poster_set.name_ar %}<p class="set-ar ar">{{ poster_set.name_ar }}</p>{% endif %}
+    <p class="page-sub">{{ poster_set.line }} · 50 × 70 cm each</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="set-hero">
+    <div class="set-wall">
+      <div class="hang-row hang-row--big">
+        {% for item in prints %}
+          {% include "store/partials/poster_hang.html" with product=item.product %}
+        {% endfor %}
+      </div>
+      <p class="set-wall-note">Shown as one row · الصور بتتعلق في صف واحد</p>
+    </div>
+
+    <aside class="set-buy">
+      <div class="set-buy-top">
+        <p class="price--big">EGP {{ poster_set.price|floatformat:0 }}</p>
+        <p class="pdp-stock">{% if poster_set.all_in_stock %}In stock{% else %}Sold out{% endif %}</p>
+      </div>
+      <p class="pdp-line">Set of {{ poster_set.print_count }} framed prints</p>
+      <p class="pdp-desc">{{ poster_set.description }}</p>
+
+      {% if poster_set.all_in_stock %}
+      <form method="post" action="{% url 'store:set_add' poster_set.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--lime btn--wide">Add the set to bag</button>
+      </form>
+      {% else %}
+      <p class="pdp-out">This set is sold out right now.</p>
+      {% endif %}
+
+      <ul class="set-list">
+        {% for item in prints %}
+        <li>
+          <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+          <span>EGP {{ item.product.price|floatformat:0 }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <ul class="set-specs">
+        <li><span>Size</span><strong>50 × 70 cm</strong></li>
+        <li><span>Paper</span><strong>250 gsm matte</strong></li>
+        <li><span>Frame</span><strong>Black wood</strong></li>
+        <li><span>Delivery</span><strong>3 days, Cairo</strong></li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">More sets · سِتّات تانية</p>
+        <h2 class="section-title">Other walls</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'store:shop' %}#sets">All sets <span>↗</span></a>
+    </div>
+    <div class="set-grid">
+      {% for other in others %}
+        {% include "store/partials/set_row.html" with poster_set=other %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

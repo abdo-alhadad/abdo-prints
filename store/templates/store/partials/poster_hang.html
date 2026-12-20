@@ -1,0 +1,7 @@
+{% comment %}One print, hanging on the wall. Needs `product`.{% endcomment %}
+<div class="hang">
+  <span class="hang-clip" aria-hidden="true"></span>
+  <a class="hang-frame" href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }} print" loading="lazy" width="600" height="840">{% endif %}
+  </a>
+</div>

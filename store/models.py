@@ -185,3 +185,62 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.price * self.quantity
+
+
+class PosterSet(models.Model):
+    """Three prints that hang together as one row on the wall."""
+
+    name = models.CharField(max_length=120)
+    name_ar = models.CharField(max_length=120, blank=True, help_text="Arabic label shown under the English name.")
+    slug = models.SlugField(max_length=140, unique=True, blank=True)
+    line = models.CharField(max_length=140, blank=True, help_text="Small line under the set name.")
+    description = models.TextField(blank=True)
+    category = models.ForeignKey(Category, related_name="sets", on_delete=models.PROTECT)
+    prints = models.ManyToManyField(Product, through="PosterSetItem", related_name="sets")
+    position = models.PositiveIntegerField(default=0, help_text="Lower numbers show first.")
+    is_featured = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["position", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("store:set_detail", args=[self.slug])
+
+    @property
+    def items(self):
+        return self.set_items.select_related("product", "product__category").order_by("position")
+
+    @property
+    def print_count(self):
+        return len(self.items)
+
+    @property
+    def price(self):
+        return sum((item.product.price for item in self.items), Decimal("0.00"))
+
+    @property
+    def all_in_stock(self):
+        return all(item.product.in_stock for item in self.items)
+
+
+class PosterSetItem(models.Model):
+    poster_set = models.ForeignKey(PosterSet, related_name="set_items", on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, related_name="set_items", on_delete=models.CASCADE)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["poster_set", "product"], name="unique_product_per_set")
+        ]
+
+    def __str__(self):
+        return f"{self.poster_set.name} · {self.product.name}"

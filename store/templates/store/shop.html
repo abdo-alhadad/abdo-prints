@@ -37,12 +37,46 @@
     </form>
   </div>
 
+  {% if singles %}
+  <section class="shop-block">
+    <div class="block-head">
+      <h2 class="block-title">Single prints</h2>
+      <p class="block-note">{{ singles|length }} of the newest · بوسترات مفردة</p>
+    </div>
+    <div class="product-grid">
+      {% for product in singles %}
+        {% include "store/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sets %}
+  <section class="shop-block" id="sets">
+    <div class="block-head">
+      <h2 class="block-title">Poster sets</h2>
+      <p class="block-note">Three prints hung in one row · سِتّات</p>
+    </div>
+    <div class="set-grid">
+      {% for poster_set in sets %}
+        {% include "store/partials/set_row.html" with poster_set=poster_set %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {% if products %}
+  <section class="shop-block" id="all">
+    <div class="block-head">
+      <h2 class="block-title">Every print</h2>
+      <p class="block-note">{{ total }} in the catalogue</p>
+    </div>
     <div class="product-grid product-grid--shop">
       {% for product in products %}
         {% include "store/partials/product_card.html" with product=product %}
       {% endfor %}
     </div>
+  </section>
   {% else %}
     <div class="empty">
       <h2>Nothing here yet</h2>

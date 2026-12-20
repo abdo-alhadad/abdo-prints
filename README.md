@@ -11,13 +11,14 @@ A complete Django store for framed prints, poster sets and shirts: dark interfac
 
 ### إيه اللي في المتجر؟
 
-- **الواجهة:** صفحة رئيسية بهيرو تايبوغرافي كبير، بلاطات أقسام كبيرة بصور حقيقية، جريد منتجات، وشريط «Free delivery on orders over EGP 500».
+- **الواجهة:** هيرو بلكونة ليمون بنص كبير وجنبها حيطة فيها بوسترات معلقة، بلاطات أقسام بصور حقيقية، صف بوسترات مفردة، وشريط «Free delivery on orders over EGP 500».
+- **السِتّات:** ١٢ سِت، كل سِت ٣ بوسترات معلقين في صف واحد على الحيطة (بالكليب)، وكل سِت ليه اسمه وسعره و«View all» وصفحة خاصة فيها «Add the set to bag».
 - **التصفح:** كل المنتجات، فلترة بالقسم، بحث، وترتيب بالسعر أو الأحدث.
 - **صفحة المنتج:** صورة كبيرة، السعر، المقاس، الإصدار، الكمية، «Add to bag»، تفاصيل الورق والإطار، ومنتجات مقترحة من نفس القسم.
 - **السلة:** إضافة، تعديل كمية، حذف، وحساب الشحن تلقائيًا (٦٠ جنيه، ومجاني فوق ٥٠٠ جنيه).
 - **الأوردر:** صفحة Checkout ببيانات الاسم والموبايل والعنوان، الدفع عند الاستلام فقط، وصفحة تأكيد برقم أوردر، وصفحة «تتبع الأوردر» برقم الأوردر والموبايل.
 - **الأدمن:** لوحة Django كاملة لإدارة المنتجات (بصور مصغّرة وتعديل سريع للسعر والمخزون)، الأقسام، السلات، والأوردرات مع تغيير الحالة (Pending / Confirmed / Shipped / Delivered / Cancelled).
-- **بيانات جاهزة:** أمر واحد يملأ ٨ أقسام و٤٢ منتج بصور حقيقية محمّلة جوّه المشروع.
+- **بيانات جاهزة:** أمر واحد يملأ ٨ أقسام و٤٢ منتج و١٢ سِت بصور حقيقية محمّلة جوّه المشروع.
 - **موبايل:** تصميم متوافق مع الموبايل بالكامل (منيو، جريد عمودين، أزرار كبيرة).
 
 ### الصور
@@ -30,8 +31,10 @@ A complete Django store for framed prints, poster sets and shirts: dark interfac
 | السلة | إتمام الأوردر |
 | ![Order](screenshots/07-order.jpg) | ![Admin](screenshots/10-admin-products.jpg) |
 | تأكيد الأوردر | لوحة الأدمن |
+| ![Set](screenshots/12-set.jpg) | ![Set mobile](screenshots/13-set-mobile.jpg) |
+| صفحة السِت | السِت على الموبايل |
 
-باقي الصور في مجلد `screenshots/`: صفحة Legends، سلة الموبايل، الرئيسية على الموبايل، وأوردرات الأدمن.
+باقي الصور في مجلد `screenshots/`: صفحة Legends، السلة، الرئيسية والمتجر وصفحة السِت على الموبايل، وأوردرات الأدمن.
 
 ### التقنيات
 
@@ -96,8 +99,8 @@ python manage.py runserver
 abdo-prints/
 ├── config/               إعدادات المشروع والروابط
 ├── store/
-│   ├── models.py         Category, Product, Cart, CartItem, Order, OrderItem
-│   ├── views.py          الرئيسية، المتجر، المنتج، السلة، الأوردر
+│   ├── models.py         Category, Product, PosterSet, Cart, CartItem, Order, OrderItem
+│   ├── views.py          الرئيسية، المتجر، المنتج، السِتّات، السلة، الأوردر
 │   ├── forms.py          فورم الأوردر والتحقق من رقم الموبايل
 │   ├── admin.py          لوحة الأدمن
 │   ├── urls.py           روابط المتجر
@@ -133,13 +136,14 @@ A full stack print store: browse prints by category, search and sort, open a pro
 
 **Features**
 
-- Home page with a big typographic hero, large category tiles and a featured grid.
-- Shop page with category filters, search, and sorting by price or newest.
+- Home page with a lime hero panel and a wall of hanging prints next to it, large category tiles, a row of single prints, then the poster sets.
+- Poster sets: 12 curated sets of three prints, each shown as one row of three hanging frames with a set name, price and a View all page (plus add-the-set-to-bag).
+- Shop page with category filters, search, and sorting by price or newest, showing single prints, poster sets, then the full grid.
 - Product page with size, edition, stock, quantity picker, related prints.
 - Cart with quantity updates, removal and automatic delivery pricing.
 - Checkout form with Egyptian mobile validation, order confirmation page and order tracking by number and phone.
 - Django admin for products, categories, carts and orders, with image thumbnails and inline editing.
-- Seed command that fills 8 categories and 42 products with bundled photos.
+- Seed command that fills 8 categories, 42 products and 12 poster sets with bundled photos.
 - Responsive down to 390 px.
 
 **Stack:** Django 5, Python 3, SQLite, Django templates, plain CSS and JavaScript, Pillow.

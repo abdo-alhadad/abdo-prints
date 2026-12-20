@@ -9,7 +9,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from store.models import Category, Product
+from store.models import Category, PosterSet, PosterSetItem, Product
 
 SEED_DIR = Path(settings.BASE_DIR) / "store" / "static" / "store" / "seed"
 
@@ -132,6 +132,35 @@ PRODUCTS = [
 ]
 
 
+# slug, name, arabic, category, line, the three prints (in hanging order)
+# Every set is three single prints, so the row always reads as one wall.
+SETS = [
+    ("garage-light-set", "Garage Light Set", "طقم جراج", "cars", "Three cars under garage light",
+     ["midnight-red", "acid-yellow", "chrome-and-rain"]),
+    ("monochrome-set", "Monochrome Set", "طقم أبيض وأسود", "cars", "Body lines in black and white",
+     ["white-line", "headlight", "black-on-white"]),
+    ("cotton-set", "Cotton Set", "طقم قطن", "kits", "Three shirts, soft light",
+     ["the-blank-tee", "studio-white", "cotton-hanger"]),
+    ("letterpress-set", "Letterpress Set", "طقم حروف مطبعية", "typography", "Blocks, brick and one lit letter",
+     ["type-specimen", "letters-on-brick", "the-letter"]),
+    ("script-set", "Script Set", "طقم خط عربي", "typography", "Script, carved stone and lanterns",
+     ["huruf", "mashrabiya", "lantern-street"]),
+    ("neon-night-set", "Neon Night Set", "طقم ليل نيون", "anime", "Three nights, all signs on",
+     ["neon-alley", "shibuya-2340", "neon-drift"]),
+    ("fog-and-pines-set", "Fog and Pines Set", "طقم ضباب وصنوبر", "nature", "Quiet green, grey and cold",
+     ["fog-line", "dark-pines", "cloud-ridge"]),
+    ("night-traffic-set", "Night Traffic Set", "طقم زحمة الليل", "city", "Long exposures after dark",
+     ["night-traffic", "red-route", "city-after-rain"]),
+    ("colour-study-set", "Colour Study Set", "طقم دراسة لون", "modern-art", "Smoke, colour and a glitch",
+     ["smoke-study", "colour-field-03", "signal"]),
+    ("stadium-set", "Stadium Set", "طقم الاستاد", "legends", "Stadium, net and the number seven",
+     ["the-record", "the-net", "number-seven"]),
+    ("warm-light-set", "Warm Light Set", "طقم ضوء دافي", "nature", "Cotton, leaves and one warm colour",
+     ["sunny-cotton", "green-canopy", "pigment"]),
+    ("after-hours-set", "After Hours Set", "طقم بعد الساعة", "city", "Floodlights and closing time",
+     ["away-days", "the-ballon-dor", "late-shift"]),
+]
+
 class Command(BaseCommand):
     help = "Fill the store with categories and prints (safe to run more than once)."
 
@@ -189,7 +218,41 @@ class Command(BaseCommand):
             created += 1 if was_created else 0
             updated += 0 if was_created else 1
 
+
+        # Poster sets: three prints that hang as one row.
+        for position, (slug, name, arabic, cat_slug, line, members) in enumerate(SETS):
+            poster_set, was_created = PosterSet.objects.update_or_create(
+                slug=slug,
+                defaults={
+                    "name": name,
+                    "name_ar": arabic,
+                    "line": line,
+                    "category": cats[cat_slug],
+                    "position": position,
+                    "is_featured": True,
+                },
+            )
+            found = {product.slug: product for product in Product.objects.filter(slug__in=members)}
+            ordered = [found[item] for item in members if item in found]
+            if len(ordered) != 3:
+                self.stderr.write(f"Set {slug} needs three prints, found {len(ordered)}.")
+                continue
+            names = [product.name for product in ordered]
+            poster_set.description = (
+                f"Three prints hung as one row: {names[0]}, {names[1]} and {names[2]}. "
+                "Each one is framed in black wood at 50 × 70 cm, and the set is packed together "
+                "so the spacing stays right on your wall."
+            )
+            poster_set.save(update_fields=["description"])
+            poster_set.set_items.all().delete()
+            for order, product in enumerate(ordered):
+                PosterSetItem.objects.create(poster_set=poster_set, product=product, position=order)
+
+
+        PosterSet.objects.exclude(slug__in=[item[0] for item in SETS]).delete()
+
         self.stdout.write(self.style.SUCCESS(
-            f"Done. {created} products created, {updated} updated, {len(cats)} categories."
+            f"Done. {created} products created, {updated} updated, {len(cats)} categories, "
+            f"{len(SETS)} poster sets."
         ))
         self.stdout.write("Next: python manage.py createsuperuser, then python manage.py runserver")

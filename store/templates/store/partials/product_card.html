@@ -22,7 +22,7 @@
   <div class="card-body">
     <div class="card-head">
       <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-      <p class="price">EGP {{ product.price|floatformat:0 }}</p>
+      <p class="price">From EGP {{ product.price|floatformat:0 }}</p>
     </div>
     {% if product.name_ar %}<p class="card-ar ar">{{ product.name_ar }}</p>{% endif %}
     <p class="card-meta">{{ product.short_line|default:product.category.name }} · {{ product.size }}</p>

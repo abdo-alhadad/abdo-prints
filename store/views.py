@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from .context_processors import delivery_fee, get_cart
 from .forms import CheckoutForm
-from .models import Category, Order, OrderItem, Product
+from .models import Category, Order, OrderItem, PosterSet, PosterSetItem, Product
 
 SORT_OPTIONS = {
     "new": ("Newest", "-created_at"),
@@ -20,28 +20,51 @@ SORT_OPTIONS = {
 }
 
 
+def _single_prints(limit=4):
+    """Single prints for the top row: featured first, then the newest ones."""
+    singles = list(
+        Product.objects.filter(is_active=True, is_set=False, is_featured=True).order_by("-created_at")[:limit]
+    )
+    if len(singles) < limit:
+        singles += list(
+            Product.objects.filter(is_active=True, is_set=False)
+            .exclude(pk__in=[p.pk for p in singles])
+            .order_by("-created_at")[: limit - len(singles)]
+        )
+    return singles
+
+
+def _sets_with_prints(queryset, limit=None):
+    """Sets plus their three prints, in hanging order, in one query each."""
+    queryset = queryset.prefetch_related(
+        Prefetch(
+            "set_items",
+            queryset=PosterSetItem.objects.select_related("product", "product__category").order_by("position"),
+        )
+    )
+    return queryset[:limit] if limit else queryset
+
+
 def home(request):
     categories = Category.objects.filter(is_featured=True).annotate(
         live_products=Count("products", filter=Q(products__is_active=True))
     )
-    featured = Product.objects.filter(is_active=True, is_featured=True)[:8]
-    if len(featured) < 8:
-        featured = list(featured) + list(
-            Product.objects.filter(is_active=True).exclude(
-                pk__in=[p.pk for p in featured]
-            )[: 8 - len(featured)]
-        )
-    newest = Product.objects.filter(is_active=True)[:4]
     return render(
         request,
         "store/home.html",
-        {"categories": categories, "featured": featured, "newest": newest},
+        {
+            "categories": categories,
+            "singles": _single_prints(4),
+            "wall": _single_prints(6),
+            "sets": _sets_with_prints(PosterSet.objects.filter(is_featured=True), 6),
+        },
     )
 
 
 def shop(request):
     products = Product.objects.filter(is_active=True).select_related("category")
     categories = Category.objects.all()
+    sets = PosterSet.objects.all()
 
     active_slug = request.GET.get("category", "").strip()
     active_category = None
@@ -49,6 +72,7 @@ def shop(request):
         active_category = Category.objects.filter(slug=active_slug).first()
         if active_category:
             products = products.filter(category=active_category)
+            sets = sets.filter(category=active_category)
 
     if request.GET.get("kit"):
         products = products.filter(is_set=True)
@@ -58,24 +82,29 @@ def shop(request):
         products = products.filter(
             Q(name__icontains=query) | Q(short_line__icontains=query) | Q(description__icontains=query)
         )
+        sets = sets.filter(
+            Q(name__icontains=query) | Q(line__icontains=query) | Q(description__icontains=query)
+        )
 
     sort = request.GET.get("sort", "new")
     if sort not in SORT_OPTIONS:
         sort = "new"
-    products = products.order_by(SORT_OPTIONS[sort][1])
+    product_list = list(products.order_by(SORT_OPTIONS[sort][1]))
 
     return render(
         request,
         "store/shop.html",
         {
-            "products": products,
+            "products": product_list,
+            "singles": [product for product in product_list if not product.is_set][:4],
+            "sets": _sets_with_prints(sets),
             "categories": categories,
             "active_category": active_category,
             "active_slug": active_slug,
             "query": query,
             "sort": sort,
             "sort_options": SORT_OPTIONS,
-            "total": products.count(),
+            "total": len(product_list),
         },
     )
 
@@ -91,6 +120,39 @@ def product_detail(request, slug):
     return render(
         request, "store/product.html", {"product": product, "related": related}
     )
+
+
+def set_detail(request, slug):
+    poster_set = get_object_or_404(_sets_with_prints(PosterSet.objects.all()), slug=slug)
+    return render(
+        request,
+        "store/set.html",
+        {
+            "poster_set": poster_set,
+            "prints": poster_set.items,
+            "others": _sets_with_prints(PosterSet.objects.exclude(pk=poster_set.pk), 4),
+        },
+    )
+
+
+@require_POST
+def set_add(request, slug):
+    poster_set = get_object_or_404(PosterSet, slug=slug)
+    cart = get_cart(request)
+    added = 0
+    for item in poster_set.items:
+        product = item.product
+        if not product.in_stock:
+            continue
+        line, _ = cart.cart_items.get_or_create(product=product, defaults={"quantity": 0})
+        line.quantity = min(line.quantity + 1, max(product.stock, 1), 10)
+        line.save()
+        added += 1
+    if added:
+        messages.success(request, f"{poster_set.name} added to your cart.")
+    else:
+        messages.error(request, f"{poster_set.name} is sold out right now.")
+    return redirect("store:cart")
 
 
 def cart_detail(request):

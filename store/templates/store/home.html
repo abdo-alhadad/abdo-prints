@@ -6,15 +6,15 @@
 {% block content %}
 <section class="hero">
   <div class="wrap hero-grid">
-    <div class="hero-copy">
+    <div class="hero-panel">
       <p class="eyebrow">Printed in Cairo · مطبعة شخصية</p>
-      <h1 class="hero-title">Your name<br>on the<br><span class="lime">kit.</span></h1>
+      <h1 class="hero-title">Your name<br>on the<br><span class="kit">kit.</span></h1>
       <p class="hero-sub">Framed prints, poster sets and shirts on the wall. Typography, cars, anime and the numbers that matter.
         <span class="ar">بوسترات مؤطرة وحروف كبيرة، تتطبع في القاهرة وتتعلق على الحيطة على طول.</span>
       </p>
       <div class="hero-cta">
-        <a class="btn btn--lime" href="{% url 'store:shop' %}">Shop all prints</a>
-        <a class="btn btn--ghost" href="{% url 'store:shop' %}?category=legends">The Legends drop</a>
+        <a class="btn btn--dark" href="{% url 'store:shop' %}">Shop all prints</a>
+        <a class="btn btn--outline-dark" href="{% url 'store:shop' %}?category=legends">The Legends drop</a>
       </div>
       <ul class="hero-facts">
         <li><strong>50 × 70</strong><span>cm prints</span></li>
@@ -23,11 +23,20 @@
       </ul>
     </div>
 
-    <div class="hero-wall" aria-hidden="true">
-      <div class="wall-card wall-card--a"><img src="{% static 'store/seed/type-specimen.jpg' %}" alt=""></div>
-      <div class="wall-card wall-card--b"><img src="{% static 'store/seed/midnight-red.jpg' %}" alt=""></div>
-      <div class="wall-card wall-card--c"><img src="{% static 'store/seed/the-ballon-dor.jpg' %}" alt=""></div>
-      <div class="wall-glow"></div>
+    <div class="hero-wall">
+      <div class="hero-wall-rows">
+        <div class="hang-row">
+          {% for product in wall|slice:":3" %}
+            {% include "store/partials/poster_hang.html" with product=product %}
+          {% endfor %}
+        </div>
+        <div class="hang-row">
+          {% for product in wall|slice:"3:6" %}
+            {% include "store/partials/poster_hang.html" with product=product %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="wall-glow" aria-hidden="true"></div>
     </div>
   </div>
 </section>
@@ -78,18 +87,35 @@
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section section--tight" id="singles">
   <div class="wrap">
     <div class="section-head">
       <div>
-        <p class="eyebrow">Fresh off the press · وصل حديثًا</p>
-        <h2 class="section-title">New drops</h2>
+        <p class="eyebrow">Single prints · بوسترات مفردة</p>
+        <h2 class="section-title">One print, one wall</h2>
       </div>
-      <a class="link-arrow" href="{% url 'store:shop' %}?sort=new">See everything <span>↗</span></a>
+      <a class="link-arrow" href="{% url 'store:shop' %}">All prints <span>↗</span></a>
     </div>
     <div class="product-grid">
-      {% for product in featured %}
+      {% for product in singles %}
         {% include "store/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="sets">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Poster sets · سِتّات</p>
+        <h2 class="section-title">Three prints, one row</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'store:shop' %}#sets">View all sets <span>↗</span></a>
+    </div>
+    <div class="set-grid">
+      {% for poster_set in sets %}
+        {% include "store/partials/set_row.html" with poster_set=poster_set %}
       {% endfor %}
     </div>
   </div>
