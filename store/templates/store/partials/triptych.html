@@ -1,8 +1,11 @@
-{% comment %}One artwork cut into three frames that hang in a row. Needs `poster_set`.{% endcomment %}
+{% comment %}One artwork cut into three framed prints that hang in a row. Needs `poster_set`.{% endcomment %}
 <div class="triptych" role="img" aria-label="{{ poster_set.name }}, one artwork across three frames">
   {% for frame in "123" %}
     <span class="triptych-panel" style="--i: {{ forloop.counter0 }}">
-      {% if poster_set.image %}<img src="{{ poster_set.image.url }}" alt="" loading="lazy" width="1000" height="667">{% endif %}
+      <span class="print-clip" aria-hidden="true"></span>
+      <span class="triptych-art">
+        {% if poster_set.image %}<img src="{{ poster_set.image.url }}" alt="" loading="lazy" width="1000" height="667">{% endif %}
+      </span>
     </span>
   {% endfor %}
 </div>

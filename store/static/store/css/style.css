@@ -603,27 +603,68 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
 .set-price { font-size: 12.5px; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
 .set-meta { font-size: 11.5px; color: #6f6f68; margin-top: 3px; }
 
-/* ---------- poster sets: one artwork, three frames ---------- */
+/* ---------- the clip each frame hangs from ---------- */
+.print-clip {
+  position: absolute;
+  top: calc(-1 * clamp(7px, .8vw, 11px));
+  left: 50%;
+  width: clamp(10px, 1.1vw, 14px);
+  height: clamp(7px, .8vw, 10px);
+  margin-left: calc(-1 * clamp(5px, .55vw, 7px));
+  background: linear-gradient(180deg, #f2efe4 0%, #c9c5b9 48%, #8a877d 100%);
+  border-radius: 2px 2px 3px 3px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .3);
+  z-index: 3;
+  pointer-events: none;
+}
+.print-clip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 4px;
+  height: 5px;
+  margin-left: -2px;
+  background: linear-gradient(180deg, #a29f95, #6b6860);
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+
+/* ---------- poster sets: one artwork, three framed prints ---------- */
 /* The set image is one file. Each frame is a window onto a third of it, so the
-   picture runs on from frame to frame across the small gap between them. */
+   picture runs on from frame to frame across the mounts and the dark gap between
+   them. Every frame is a mounted print: cream mount, a dark lip around the art,
+   a steel clip at the top and a soft shadow so it reads as hung on the wall. */
 .triptych {
-  --triptych-gap: clamp(6px, .75vw, 10px);
+  --triptych-gap: clamp(10px, 1.2vw, 18px);
+  --mat: clamp(5px, .6vw, 9px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--triptych-gap);
-  align-items: stretch;
+  align-items: start;
+  padding-top: clamp(12px, 1.3vw, 18px);
 }
 .triptych-panel {
   position: relative;
   display: block;
-  overflow: hidden;
   aspect-ratio: 4 / 9;
-  background: #0b0b0a;
-  border: 1px solid #35352e;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05);
-  transition: border-color .4s var(--ease), box-shadow .4s var(--ease);
+  padding: var(--mat);
+  background: linear-gradient(168deg, #faf7ee 0%, #efe9db 58%, #e2dbc8 100%);
+  box-shadow:
+    0 16px 26px -10px rgba(0, 0, 0, .85),
+    0 5px 12px rgba(0, 0, 0, .45),
+    inset 0 0 0 1px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  transition: box-shadow .4s var(--ease), transform .4s var(--ease);
 }
-.triptych-panel img {
+.triptych-art {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+}
+.triptych-art img {
   position: absolute;
   top: 0;
   left: calc(var(--i) * -100%);
@@ -634,13 +675,25 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   object-fit: cover;
 }
 .set-triptych { display: block; }
-.set-row:hover .triptych-panel {
-  border-color: #4a4a40;
-  box-shadow: 0 20px 34px rgba(0, 0, 0, .6), 0 0 0 1px rgba(216, 255, 62, .18);
+.set-row:hover .triptych-panel,
+.set-triptych:hover .triptych-panel {
+  transform: translateY(-4px);
+  box-shadow:
+    0 22px 34px -12px rgba(0, 0, 0, .9),
+    0 8px 16px rgba(0, 0, 0, .5),
+    0 0 0 1px rgba(216, 255, 62, .35),
+    inset 0 0 0 1px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
 }
 .set-triptych--big { width: 100%; }
-.set-triptych--big .triptych { --triptych-gap: clamp(8px, 1vw, 14px); }
-.set-triptych--big .triptych-panel { box-shadow: 0 26px 46px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .05); }
+.set-triptych--big .triptych { --triptych-gap: clamp(12px, 1.4vw, 22px); --mat: clamp(7px, .85vw, 13px); }
+.set-triptych--big .triptych-panel {
+  box-shadow:
+    0 24px 40px -14px rgba(0, 0, 0, .9),
+    0 8px 18px rgba(0, 0, 0, .5),
+    inset 0 0 0 1px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+}
 .set-source { font-size: 12px; color: #6f6f68; margin-top: 16px; line-height: 1.5; }
 .set-source a { color: var(--ink); border-bottom: 1px solid #33332e; }
 .set-source a:hover { color: var(--lime); border-color: var(--lime); }
@@ -1275,8 +1328,14 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
   .hero-panel { padding: 26px 20px 30px; }
   .hero-wall { padding: 26px 14px; }
   .hang-row { gap: 6px; padding: 18px 0 8px; }
-  .triptych { --triptych-gap: 5px; }
-  .triptych-panel { box-shadow: 0 8px 16px rgba(0, 0, 0, .5); }
+  .triptych { --triptych-gap: 7px; --mat: 4px; padding-top: 8px; }
+  .triptych-panel {
+    box-shadow:
+      0 10px 16px -6px rgba(0, 0, 0, .9),
+      0 3px 7px rgba(0, 0, 0, .45),
+      inset 0 0 0 1px rgba(0, 0, 0, .3),
+      inset 0 1px 0 rgba(255, 255, 255, .95);
+  }
   .set-triptych--big .triptych { --triptych-gap: 6px; }
   .hang-frame { padding: 4px; }
   .hang-clip { width: 13px; height: 9px; margin-left: -6.5px; top: -7px; }
