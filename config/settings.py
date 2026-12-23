@@ -87,3 +87,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STORE_NAME = "ABDO"
 STORE_FREE_DELIVERY_FROM = 500
 STORE_DELIVERY_FEE = 60
+
+# Order lookup: how many tries before the page stops answering.
+# Order numbers and mobile numbers can be guessed, so tries are counted per
+# browser session, per IP and per order number.
+STORE_LOOKUP_ATTEMPTS_PER_WINDOW = 5
+STORE_LOOKUP_IP_ATTEMPTS_PER_WINDOW = 25
+STORE_LOOKUP_WINDOW_MINUTES = 5
+STORE_LOOKUP_ORDER_FAILURES = 5
+STORE_LOOKUP_ORDER_LOCK_MINUTES = 15
