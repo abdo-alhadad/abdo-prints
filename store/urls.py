@@ -18,4 +18,5 @@ urlpatterns = [
     path("checkout/", checkout.checkout, name="checkout"),
     path("order/<str:number>/", checkout.order_success, name="order_success"),
     path("track/", checkout.order_lookup, name="order_lookup"),
+    path("track/verify/", checkout.order_lookup_verify, name="order_lookup_verify"),
 ]
