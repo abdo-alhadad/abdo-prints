@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Cart, Category, Order, PosterSet, Product
@@ -115,11 +116,18 @@ class StoreTestCase(TestCase):
             delivery_fee=Decimal("0.00"),
             total=Decimal("620.00"),
         )
-        ok = self.client.get(reverse("store:order_lookup"), {"number": order.number, "phone": "01012345678"})
-        self.assertContains(ok, order.number)
-        bad = self.client.get(reverse("store:order_lookup"), {"number": order.number, "phone": "01000000000"})
-        self.assertIsNone(bad.context["order"])
-        self.assertContains(bad, "No order matches that number and phone.")
+        ok = self.client.post(
+            reverse("store:order_lookup"), {"number": order.number, "phone": "01012345678"}
+        )
+        self.assertRedirects(ok, reverse("store:order_lookup"))
+        page = self.client.get(reverse("store:order_lookup"))
+        self.assertContains(page, order.number)
+        self.assertContains(page, "This is my order")
+        bad = self.client.post(
+            reverse("store:order_lookup"), {"number": order.number, "phone": "01000000000"}
+        )
+        self.assertContains(bad, "No order matches that number and mobile number.")
+        self.assertNotContains(bad, "Somewhere")
 
     def _make_set(self, stock=4):
         return PosterSet.objects.create(
@@ -176,3 +184,95 @@ class StoreTestCase(TestCase):
         poster_set = self._make_set(stock=0)
         self.client.post(reverse("store:set_add", args=[poster_set.slug]))
         self.assertFalse(Cart.objects.exists() and Cart.objects.get().cart_items.exists())
+
+
+class OrderLookupSecurityTests(TestCase):
+    """The lookup is the only public way to an order, so it is throttled and two-step."""
+
+    def setUp(self):
+        self.order = Order.objects.create(
+            full_name="Abdelrahman Mohamed",
+            phone="01123456789",
+            city="Damietta",
+            address="12 El Geish Street, flat 3",
+            subtotal=Decimal("620.00"),
+            delivery_fee=Decimal("60.00"),
+            total=Decimal("680.00"),
+        )
+
+    def _look_up(self, number=None, phone=None, client=None):
+        client = client or self.client
+        return client.post(
+            reverse("store:order_lookup"),
+            {"number": self.order.number if number is None else number, "phone": phone or self.order.phone},
+        )
+
+    def test_the_first_step_shows_a_masked_card_only(self):
+        self.assertRedirects(self._look_up(), reverse("store:order_lookup"))
+        page = self.client.get(reverse("store:order_lookup"))
+        self.assertContains(page, self.order.number)
+        self.assertContains(page, "This is my order")
+        self.assertContains(page, "011••••••89")
+        self.assertContains(page, "Abdelrahman M.")
+        self.assertNotContains(page, "El Geish Street")
+        self.assertNotContains(page, "01123456789")
+
+    def test_confirming_the_card_shows_the_full_order(self):
+        self._look_up()
+        self.client.get(reverse("store:order_lookup"))
+        self.assertRedirects(
+            self.client.post(reverse("store:order_lookup_verify")), reverse("store:order_lookup")
+        )
+        page = self.client.get(reverse("store:order_lookup"))
+        self.assertContains(page, "El Geish Street")
+        self.assertContains(page, "Abdelrahman Mohamed")
+        self.assertContains(page, "EGP 680")
+
+    def test_the_details_need_the_confirm_step(self):
+        self._look_up()
+        page = self.client.get(reverse("store:order_lookup"))
+        self.assertNotContains(page, "El Geish Street")
+
+    def test_a_wrong_phone_reveals_nothing(self):
+        page = self._look_up(phone="01000000000")
+        self.assertContains(page, "No order matches")
+        self.assertNotContains(page, "El Geish Street")
+        self.assertNotContains(page, "Abdelrahman Mohamed")
+        self.assertNotContains(page, "This is my order")
+
+    def test_tries_are_throttled_per_browser(self):
+        for _ in range(settings.STORE_LOOKUP_ATTEMPTS_PER_WINDOW):
+            self._look_up(phone="01000000000")
+        blocked = self._look_up()
+        self.assertEqual(blocked.status_code, 429)
+        self.assertIn("Retry-After", blocked)
+        self.assertNotContains(blocked, "El Geish Street", status_code=429)
+        self.assertNotContains(blocked, "This is my order", status_code=429)
+
+    def test_another_browser_can_still_look_its_order_up(self):
+        for _ in range(settings.STORE_LOOKUP_ATTEMPTS_PER_WINDOW):
+            self._look_up(phone="01000000000")
+        other = Client(REMOTE_ADDR="198.51.100.7")
+        self.assertEqual(self._look_up(client=other).status_code, 302)
+
+    def test_one_order_number_rests_after_repeated_wrong_numbers(self):
+        for i in range(settings.STORE_LOOKUP_ORDER_FAILURES):
+            self._look_up(phone="01000000000", client=Client(REMOTE_ADDR=f"198.51.100.{10 + i}"))
+        blocked = self._look_up(phone="01000000000", client=Client(REMOTE_ADDR="203.0.113.9"))
+        self.assertEqual(blocked.status_code, 429)
+        self.assertNotContains(blocked, "El Geish Street", status_code=429)
+        # the customer with the right mobile number still gets in
+        allowed = self._look_up(client=Client(REMOTE_ADDR="203.0.113.10"))
+        self.assertEqual(allowed.status_code, 302)
+
+    def test_the_order_page_is_private_to_the_browser_that_placed_it(self):
+        response = self.client.get(reverse("store:order_success", args=[self.order.number]))
+        self.assertRedirects(response, reverse("store:order_lookup"))
+
+    def test_the_buyer_can_open_the_order_page(self):
+        session = self.client.session
+        session["own_orders"] = [self.order.number]
+        session.save()
+        response = self.client.get(reverse("store:order_success", args=[self.order.number]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "El Geish Street")

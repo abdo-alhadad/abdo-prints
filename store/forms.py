@@ -3,6 +3,16 @@ from django import forms
 from .models import Order
 
 
+def normalise_phone(phone):
+    """An Egyptian mobile number as 11 digits starting 01, or "" when it is not one."""
+    digits = "".join(ch for ch in (phone or "") if ch.isdigit())
+    if digits.startswith("0020"):
+        digits = digits[4:]
+    if digits.startswith("20") and len(digits) == 12:
+        digits = "0" + digits[2:]
+    return digits if len(digits) == 11 and digits.startswith("01") else ""
+
+
 class CheckoutForm(forms.ModelForm):
     class Meta:
         model = Order
@@ -31,13 +41,8 @@ class CheckoutForm(forms.ModelForm):
         }
 
     def clean_phone(self):
-        phone = self.cleaned_data["phone"].strip()
-        digits = "".join(ch for ch in phone if ch.isdigit())
-        if digits.startswith("0020"):
-            digits = digits[4:]
-        if digits.startswith("20") and len(digits) == 12:
-            digits = "0" + digits[2:]
-        if len(digits) != 11 or not digits.startswith("01"):
+        digits = normalise_phone(self.cleaned_data["phone"])
+        if not digits:
             raise forms.ValidationError("Enter a mobile number like 01012345678.")
         return digits
 
