@@ -49,9 +49,9 @@
 
     <div class="confirm-actions">
       <a class="btn btn--lime" href="{% url 'store:shop' %}">Keep shopping</a>
-      <a class="btn btn--ghost" href="{% url 'store:order_lookup' %}?number={{ order.number }}&phone={{ order.phone }}">Track this order</a>
+      <a class="btn btn--ghost" href="{% url 'store:order_lookup' %}">Track this order</a>
     </div>
-    <p class="confirm-note">Keep your order number. You can look the order up any time with the number and the phone you used.</p>
+    <p class="confirm-note">Keep your order number. You can look the order up any time on the <a class="ghost-link" href="{% url 'store:order_lookup' %}">track page</a> with the number and the phone you used. Only this browser can open this page again, so save the number.</p>
   </div>
 </div>
 {% endblock %}

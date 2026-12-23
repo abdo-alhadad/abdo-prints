@@ -7,38 +7,82 @@
   <div class="wrap">
     <p class="eyebrow">Support</p>
     <h1 class="page-title">Track an order</h1>
-    <p class="page-sub">Enter the order number and the mobile number you ordered with.</p>
+    <p class="page-sub">
+      {% if stage == "details" %}Everything on the order, as we have it.
+      {% elif stage == "confirm" %}Check that this is your order, then show what is on it.
+      {% else %}Enter the order number and the mobile number you ordered with.{% endif %}
+    </p>
   </div>
 </section>
 
 <div class="wrap">
-  <form class="track-form" method="get">
+  {% if stage == "form" %}
+  <form class="track-form" method="post" action="{% url 'store:order_lookup' %}">
+    {% csrf_token %}
     <div class="field">
       <label for="number">Order number</label>
-      <input id="number" name="number" value="{{ number }}" placeholder="ABDO-XXXXXX" autocomplete="off">
+      <input id="number" name="number" value="{{ number }}" placeholder="ABDO-XXXXXX" autocomplete="off" required>
     </div>
     <div class="field">
       <label for="phone">Mobile number</label>
-      <input id="phone" name="phone" value="{{ phone }}" placeholder="01xxxxxxxxx" inputmode="tel">
+      <input id="phone" name="phone" value="{{ phone }}" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" required>
     </div>
     <button class="btn btn--lime" type="submit">Find order</button>
   </form>
+  <p class="track-note">Both have to match the order. After a few wrong tries this page stops answering for a few minutes.</p>
+  {% endif %}
 
   {% if error %}<p class="field-error track-error">{{ error }}</p>{% endif %}
 
-  {% if order %}
+  {% if stage == "confirm" %}
   <div class="confirm-card track-card">
     <div class="confirm-row"><span>Order</span><strong class="mono">{{ order.number }}</strong></div>
     <div class="confirm-row"><span>Status</span><strong><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></strong></div>
+    <div class="confirm-row"><span>Placed</span><strong>{{ order.created_at|date:"j M Y" }}</strong></div>
+    <div class="confirm-row"><span>Name</span><strong>{{ masked_name }}</strong></div>
+    <div class="confirm-row"><span>Mobile</span><strong class="mono">{{ masked_phone }}</strong></div>
     <div class="confirm-row"><span>Total</span><strong>EGP {{ order.total|floatformat:0 }}</strong></div>
-    {% for item in order.items.all %}
+  </div>
+  <div class="confirm-actions track-actions">
+    <form method="post" action="{% url 'store:order_lookup_verify' %}">
+      {% csrf_token %}
+      <button class="btn btn--lime" type="submit">This is my order</button>
+    </form>
+    <a class="btn btn--ghost" href="{% url 'store:order_lookup' %}?new=1">Not my order</a>
+  </div>
+  {% endif %}
+
+  {% if stage == "details" %}
+  <div class="confirm-card track-card">
+    <div class="confirm-row"><span>Order</span><strong class="mono">{{ order.number }}</strong></div>
+    <div class="confirm-row"><span>Status</span><strong><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span></strong></div>
+    <div class="confirm-row"><span>Placed</span><strong>{{ order.created_at|date:"j M Y, H:i" }}</strong></div>
+
+    <div class="confirm-items">
+      {% for item in order.items.all %}
       <div class="confirm-item">
-        {% if item.product %}<img src="{{ item.product.image.url }}" alt="">{% endif %}
-        <div><p>{{ item.name }}</p><span>{{ item.quantity }} × EGP {{ item.price|floatformat:0 }}</span></div>
+        {% if item.product %}<img src="{{ item.product.image.url }}" alt="">
+        {% elif item.poster_set %}<img class="img--wide" src="{{ item.poster_set.image.url }}" alt="">{% endif %}
+        <div>
+          <p>{{ item.name }}</p>
+          <span>{{ item.quantity }} × EGP {{ item.price|floatformat:0 }}{% if item.size %} · {{ item.size }}{% endif %}</span>
+        </div>
         <strong>EGP {{ item.line_total|floatformat:0 }}</strong>
       </div>
-    {% endfor %}
+      {% endfor %}
+    </div>
+
+    <div class="summary-row"><span>Subtotal</span><strong>EGP {{ order.subtotal|floatformat:0 }}</strong></div>
+    <div class="summary-row"><span>Delivery</span><strong>{% if order.delivery_fee %}EGP {{ order.delivery_fee|floatformat:0 }}{% else %}Free{% endif %}</strong></div>
+    <div class="summary-total"><span>Total, cash on delivery</span><strong>EGP {{ order.total|floatformat:0 }}</strong></div>
+
+    <div class="confirm-address">
+      <p class="eyebrow">Delivering to</p>
+      <p>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }}<br>{{ order.phone }}</p>
+    </div>
   </div>
+  <p class="confirm-note">Something wrong with the address or the number? Message us on WhatsApp before it ships.</p>
+  <p><a class="ghost-link" href="{% url 'store:order_lookup' %}?new=1">Look up another order</a></p>
   {% endif %}
 </div>
 {% endblock %}
