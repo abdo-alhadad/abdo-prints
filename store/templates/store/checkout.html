@@ -16,36 +16,44 @@
       {% csrf_token %}
       <h2 class="form-title">Delivery details</h2>
 
-      {% if form.non_field_errors %}
-        <div class="form-alert">{{ form.non_field_errors }}</div>
+      {% if form.errors %}
+        <div class="form-alert" id="form-errors" role="alert">
+          <p>Your order was not placed. Please fix these details:</p>
+          <ul>
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            {% for field in form %}{% for error in field.errors %}
+              <li><a href="#{{ field.auto_id }}">{{ error }}</a></li>
+            {% endfor %}{% endfor %}
+          </ul>
+        </div>
       {% endif %}
 
-      <div class="field">
+      <div class="field{% if form.full_name.errors %} field--error{% endif %}">
         <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
         {{ form.full_name }}
         {% if form.full_name.errors %}<p class="field-error">{{ form.full_name.errors.0 }}</p>{% endif %}
       </div>
 
       <div class="field-row">
-        <div class="field">
+        <div class="field{% if form.phone.errors %} field--error{% endif %}">
           <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
           {{ form.phone }}
           {% if form.phone.errors %}<p class="field-error">{{ form.phone.errors.0 }}</p>{% endif %}
         </div>
-        <div class="field">
+        <div class="field{% if form.email.errors %} field--error{% endif %}">
           <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="opt">optional</span></label>
           {{ form.email }}
           {% if form.email.errors %}<p class="field-error">{{ form.email.errors.0 }}</p>{% endif %}
         </div>
       </div>
 
-      <div class="field">
+      <div class="field{% if form.city.errors %} field--error{% endif %}">
         <label for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
         {{ form.city }}
         {% if form.city.errors %}<p class="field-error">{{ form.city.errors.0 }}</p>{% endif %}
       </div>
 
-      <div class="field">
+      <div class="field{% if form.address.errors %} field--error{% endif %}">
         <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
         {{ form.address }}
         {% if form.address.errors %}<p class="field-error">{{ form.address.errors.0 }}</p>{% endif %}

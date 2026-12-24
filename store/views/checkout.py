@@ -1,6 +1,7 @@
 """Checkout, the order confirmation and the order lookup page."""
 
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -31,35 +32,56 @@ def _remember_order(request, order):
     request.session[OWN_ORDERS] = (numbers + [order.number])[-OWN_ORDERS_KEPT:]
 
 
+def _stock_problems(cart):
+    """Lines the store cannot fill any more: sold out, or not enough left."""
+    problems = []
+    for line in cart.items:
+        stock = line.product.stock if line.product_id else line.poster_set.stock
+        if line.quantity <= stock:
+            continue
+        if stock <= 0:
+            problems.append(f"{line.title} has just sold out. Take it out of your bag to continue.")
+        else:
+            problems.append(
+                f"Only {stock} left of {line.title}. Lower the quantity in your bag to continue."
+            )
+    return problems
+
+
 def checkout(request):
     cart = cart_for_request(request)
     if cart.is_empty:
-        messages.info(request, "Your cart is empty. Pick a print first.")
-        return redirect("store:shop")
+        messages.info(request, "Your bag is empty, so there is nothing to check out yet.")
+        return redirect("store:cart")
 
     totals = cart_totals(cart)
     if request.method == "POST":
         form = CheckoutForm(request.POST)
         if form.is_valid():
-            order = form.save(commit=False)
-            order.subtotal = totals["subtotal"]
-            order.delivery_fee = totals["delivery"]
-            order.total = totals["total"]
-            order.save()
-            for line in cart.items:
-                OrderItem.objects.create(
-                    order=order,
-                    product=line.product,
-                    poster_set=line.poster_set,
-                    name=line.title,
-                    size=line.size_label,
-                    price=line.unit_price,
-                    quantity=line.quantity,
-                )
-                _take_stock(line)
-            cart.cart_items.all().delete()
-            _remember_order(request, order)
-            return redirect("store:order_success", number=order.number)
+            problems = _stock_problems(cart)
+            for problem in problems:
+                form.add_error(None, problem)
+            if not problems:
+                with transaction.atomic():
+                    order = form.save(commit=False)
+                    order.subtotal = totals["subtotal"]
+                    order.delivery_fee = totals["delivery"]
+                    order.total = totals["total"]
+                    order.save()
+                    for line in cart.items:
+                        OrderItem.objects.create(
+                            order=order,
+                            product=line.product,
+                            poster_set=line.poster_set,
+                            name=line.title,
+                            size=line.size_label,
+                            price=line.unit_price,
+                            quantity=line.quantity,
+                        )
+                        _take_stock(line)
+                    cart.cart_items.all().delete()
+                _remember_order(request, order)
+                return redirect("store:order_success", number=order.number)
     else:
         form = CheckoutForm()
 
@@ -148,7 +170,8 @@ def order_lookup(request):
             error = "Type the order number and the mobile number you ordered with."
         else:
             match = Order.objects.filter(number__iexact=number).first()
-            if match and normalise_phone(phone) == normalise_phone(match.phone):
+            entered = normalise_phone(phone)
+            if match and entered and entered == normalise_phone(match.phone):
                 record_attempt(request, "success", number)
                 _start_challenge(request, LOOKUP_PENDING, match.pk)
                 return redirect("store:order_lookup")

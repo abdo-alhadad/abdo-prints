@@ -1110,6 +1110,12 @@ body.nav-open .burger span:nth-child(2) { transform: translateY(-2.75px) rotate(
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field-error { color: var(--danger); font-size: 12px; margin-top: 6px; }
 .form-alert { border: 1px solid var(--danger); color: var(--danger); padding: 12px; font-size: 13px; margin-bottom: 16px; }
+.form-alert p { margin: 0 0 6px; }
+.form-alert ul { margin: 0; padding-left: 18px; }
+.form-alert li { margin: 3px 0; }
+.form-alert a { color: var(--danger); text-decoration: underline; }
+.field--error input,
+.field--error textarea { border-color: var(--danger); }
 
 .pay-note {
   display: flex;

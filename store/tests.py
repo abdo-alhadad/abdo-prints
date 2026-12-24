@@ -276,3 +276,138 @@ class OrderLookupSecurityTests(TestCase):
         response = self.client.get(reverse("store:order_success", args=[self.order.number]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "El Geish Street")
+
+
+class CheckoutValidationTests(TestCase):
+    """A bag with nothing in it, or details the courier cannot use, never becomes an order."""
+
+    DETAILS = {
+        "full_name": "Abdelrahman Al-Hadad",
+        "phone": "01012345678",
+        "email": "abdo@example.com",
+        "city": "Damietta",
+        "address": "12 El Geish Street, building 4, flat 3",
+        "notes": "",
+    }
+
+    def setUp(self):
+        self.category = Category.objects.create(name="Cars")
+        self.product = Product.objects.create(
+            category=self.category,
+            name="Midnight Red",
+            description="A red classic coupe.",
+            price=Decimal("620.00"),
+            stock=5,
+            image="products/midnight-red.jpg",
+        )
+
+    def _fill_bag(self, quantity=1):
+        self.client.post(reverse("store:cart_add", args=[self.product.id]), {"quantity": quantity})
+
+    def _place(self, **overrides):
+        data = dict(self.DETAILS, **overrides)
+        return self.client.post(reverse("store:checkout"), data)
+
+    def test_an_empty_bag_goes_back_to_the_bag_page(self):
+        response = self.client.get(reverse("store:checkout"), follow=True)
+        self.assertEqual(response.redirect_chain[-1][0], reverse("store:cart"))
+        self.assertContains(response, "nothing to check out yet")
+        self.assertContains(response, "Nothing in the bag yet")
+
+    def test_posting_an_empty_bag_places_no_order(self):
+        response = self.client.post(reverse("store:checkout"), self.DETAILS)
+        self.assertRedirects(response, reverse("store:cart"))
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_every_missing_detail_is_reported_at_once(self):
+        self._fill_bag()
+        response = self._place(full_name="", phone="", city="", address="")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+        errors = response.context["form"].errors
+        for field in ("full_name", "phone", "city", "address"):
+            self.assertIn(field, errors)
+        self.assertContains(response, "Your order was not placed")
+        self.assertContains(response, "Write the name the courier should ask for.")
+
+    def test_a_mobile_number_must_be_an_egyptian_mobile(self):
+        self._fill_bag()
+        for bad in ("123", "0101234567", "01912345678", "not a number", "010123456789"):
+            with self.subTest(phone=bad):
+                response = self._place(phone=bad)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("phone", response.context["form"].errors)
+                self.assertContains(response, "Enter an Egyptian mobile number")
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_the_country_code_and_arabic_digits_are_accepted(self):
+        self._fill_bag()
+        response = self._place(phone="+20 101 234 5678")
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(Order.objects.get().phone, "01012345678")
+        self.assertEqual(response.status_code, 302)
+        self._fill_bag()
+        self._place(phone="٠١٠١٢٣٤٥٦٧٨")
+        self.assertEqual(Order.objects.get(pk=2).phone, "01012345678")
+
+    def test_a_first_name_alone_is_not_a_full_name(self):
+        self._fill_bag()
+        response = self._place(full_name="Abdelrahman")
+        self.assertIn("full_name", response.context["form"].errors)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_a_two_letter_city_is_not_a_city(self):
+        self._fill_bag()
+        response = self._place(city="X")
+        self.assertIn("city", response.context["form"].errors)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_a_short_address_is_refused(self):
+        self._fill_bag()
+        response = self._place(address="Cairo")
+        self.assertIn("address", response.context["form"].errors)
+        self.assertContains(response, "so the courier can find you")
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_a_broken_email_is_refused(self):
+        self._fill_bag()
+        response = self._place(email="abdo@")
+        self.assertIn("email", response.context["form"].errors)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_an_order_is_blocked_when_not_enough_is_left(self):
+        self._fill_bag(quantity=2)
+        Product.objects.filter(pk=self.product.pk).update(stock=1)
+        response = self._place()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertContains(response, "Only 1 left of Midnight Red")
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 1)
+        self.assertFalse(Cart.objects.get().is_empty)
+
+    def test_an_order_is_blocked_when_the_print_has_sold_out(self):
+        self._fill_bag()
+        Product.objects.filter(pk=self.product.pk).update(stock=0)
+        response = self._place()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertContains(response, "has just sold out")
+
+
+class OrderLookupPhoneTests(TestCase):
+    def test_an_unusable_phone_never_matches(self):
+        order = Order.objects.create(
+            full_name="Abdelrahman Mohamed",
+            phone="not a number",
+            city="Damietta",
+            address="12 El Geish Street",
+            subtotal=Decimal("620.00"),
+            delivery_fee=Decimal("60.00"),
+            total=Decimal("680.00"),
+        )
+        response = self.client.post(
+            reverse("store:order_lookup"), {"number": order.number, "phone": "abc"}
+        )
+        self.assertContains(response, "No order matches")
+        self.assertNotContains(response, "El Geish Street")
